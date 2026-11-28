@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ITKamianets.Engine.Character;
 using ITKamianets.Engine.Input;
 using UnityEngine;
@@ -57,11 +58,10 @@ namespace ITKamianets.Engine.CharacterView
 
                 SetBodyHidden(false);
                 target = value;
-                _bodyRenderers = null;
 
                 if (target != null)
                 {
-                    Yaw = target.Yaw;
+                    Yaw = StartingYaw(target);
                 }
             }
         }
@@ -73,8 +73,10 @@ namespace ITKamianets.Engine.CharacterView
         private float _distance;
         private bool _bodyHidden;
         private bool? _cursorLocked;
-        private Renderer[] _bodyRenderers;
-        private ShadowCastingMode[] _bodyShadowModes;
+        // The body's renderers hidden in first person, with how each cast shadows before.
+        private readonly Dictionary<Renderer, ShadowCastingMode> _hiddenRenderers = new Dictionary<Renderer, ShadowCastingMode>();
+        private float _nextBodyRefresh;
+        private const float BodyRefreshSeconds = 0.5f;
         private readonly RaycastHit[] _hits = new RaycastHit[16];
 
         private void Awake()
@@ -86,8 +88,14 @@ namespace ITKamianets.Engine.CharacterView
 
             if (target != null)
             {
-                Yaw = target.Yaw;
+                Yaw = StartingYaw(target);
             }
+        }
+
+        // The motor may not have woken yet (its Yaw is still 0): the transform already faces the right way.
+        private static float StartingYaw(CharacterMotor motor)
+        {
+            return motor.transform.eulerAngles.y;
         }
 
         private void OnDisable()
@@ -153,6 +161,7 @@ namespace ITKamianets.Engine.CharacterView
             transform.SetPositionAndRotation(pivot + rotation * Vector3.back * _distance, rotation);
 
             SetBodyHidden(settings.HideTargetInFirstPerson && _blend < 0.1f);
+            RefreshHiddenBody();
         }
 
         public void SetView(CameraView view)
@@ -215,25 +224,51 @@ namespace ITKamianets.Engine.CharacterView
                 return;
             }
 
-            if (_bodyRenderers == null)
+            if (hidden)
             {
-                _bodyRenderers = target.GetComponentsInChildren<Renderer>();
-                _bodyShadowModes = new ShadowCastingMode[_bodyRenderers.Length];
-                for (var i = 0; i < _bodyRenderers.Length; i++)
-                {
-                    _bodyShadowModes[i] = _bodyRenderers[i].shadowCastingMode;
-                }
+                HideNewBodyRenderers();
             }
-
-            for (var i = 0; i < _bodyRenderers.Length; i++)
+            else
             {
-                if (_bodyRenderers[i] != null)
+                foreach (var pair in _hiddenRenderers)
                 {
-                    _bodyRenderers[i].shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : _bodyShadowModes[i];
+                    if (pair.Key != null)
+                    {
+                        pair.Key.shadowCastingMode = pair.Value;
+                    }
                 }
+
+                _hiddenRenderers.Clear();
             }
 
             _bodyHidden = hidden;
+        }
+
+        /// <summary>
+        /// Hides renderers of the body not hidden yet. Collected again while hidden, so a model that replaces its
+        /// placeholder, or gear put on later, is hidden too.
+        /// </summary>
+        private void HideNewBodyRenderers()
+        {
+            _nextBodyRefresh = Time.unscaledTime + BodyRefreshSeconds;
+            foreach (var renderer in target.GetComponentsInChildren<Renderer>())
+            {
+                if (renderer == null || _hiddenRenderers.ContainsKey(renderer))
+                {
+                    continue;
+                }
+
+                _hiddenRenderers[renderer] = renderer.shadowCastingMode;
+                renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            }
+        }
+
+        private void RefreshHiddenBody()
+        {
+            if (_bodyHidden && target != null && Time.unscaledTime >= _nextBodyRefresh)
+            {
+                HideNewBodyRenderers();
+            }
         }
 
         private void UpdateCursor(bool gameplay)
