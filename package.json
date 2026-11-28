@@ -1,6 +1,6 @@
 {
   "name": "com.itkamianets.3d-constructor-character-view-camera",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "displayName": "IT-Kamianets 3D Engine: Character View Constructor Camera",
   "description": "First- and third-person camera for the Character View constructor: look from 3d-unity-input, follows a 3d-unity-character, camera collision, smooth view switching.",
   "unity": "6000.6",

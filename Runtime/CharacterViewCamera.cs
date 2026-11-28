@@ -110,9 +110,35 @@ namespace ITKamianets.Engine.CharacterView
             _cursorLocked = null;
         }
 
+        /// <summary>
+        /// True while a headset is active and <see cref="CharacterViewCameraSettings.FollowHeadsetInXR"/> is on. Then the headset
+        /// places the camera; <see cref="Yaw"/> and <see cref="Pitch"/> follow the head, and the view is first person.
+        /// </summary>
+        public bool XRActive => settings.FollowHeadsetInXR && UnityEngine.XR.XRSettings.isDeviceActive;
+
+        // In VR the head is the view: read it instead of writing it.
+        private void FollowHead()
+        {
+            var euler = transform.rotation.eulerAngles;
+            Yaw = Mathf.Repeat(euler.y, 360f);
+            Pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, euler.x), -90f, 90f);
+            if (View != CameraView.FirstPerson)
+            {
+                SetView(CameraView.FirstPerson);
+            }
+        }
+
         private void Update()
         {
             var input = EngineInput.Default;
+
+            if (XRActive)
+            {
+                FollowHead();
+                // No mouse look and no locked cursor in a headset.
+                UpdateCursor(false);
+                return;
+            }
 
             if (input.PlayerEnabled)
             {
@@ -136,6 +162,17 @@ namespace ITKamianets.Engine.CharacterView
         {
             if (target == null)
             {
+                return;
+            }
+
+            if (XRActive)
+            {
+                // The headset owns the camera's position, rotation and field of view.
+                FollowHead();
+                _blend = 0f;
+                _distance = 0f;
+                SetBodyHidden(settings.HideTargetInFirstPerson);
+                RefreshHiddenBody();
                 return;
             }
 

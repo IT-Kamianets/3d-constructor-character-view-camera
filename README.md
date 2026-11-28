@@ -14,6 +14,10 @@ First and third person are one camera: the distance behind the eyes and the shou
 
 A game built from the Character View constructor gets a working camera without writing one.
 
+### VR
+
+In a headset (`XRSettings.isDeviceActive`, with `FollowHeadsetInXR` on) the headset moves the camera through a TrackedPoseDriver or the XR rig from `3d-unity-xr`. The camera then writes neither its transform nor its field of view: `Yaw` and `Pitch` follow the head, the view stays first person and the body is hidden. `XRActive` tells controls and gameplay which mode is on.
+
 ### Status
 
 Version 0.1: `CharacterViewCamera`.

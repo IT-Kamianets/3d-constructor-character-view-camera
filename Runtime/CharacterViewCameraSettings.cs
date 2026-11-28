@@ -45,5 +45,9 @@ namespace ITKamianets.Engine.CharacterView
         [Header("Cursor")]
         [Tooltip("Lock and hide the mouse cursor while gameplay input is on, free it while a menu has turned it off.")]
         public bool LockCursor = true;
+
+        [Header("VR")]
+        [Tooltip("In a headset, the headset moves the camera (a TrackedPoseDriver or the XR rig): the camera stops placing itself and setting the field of view, reads where the head looks, and stays first person.")]
+        public bool FollowHeadsetInXR = true;
     }
 }
