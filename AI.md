@@ -7,7 +7,7 @@ two, pulls in front of walls, and owns where the player looks (`Yaw`, `Pitch`). 
 Its pair is `3d-constructor-character-view-controls`, which reads the camera to move the character. Namespace
 `ITKamianets.Engine.CharacterView` (shared with the controls package), assembly
 `ITKamianets.Engine.CharacterView.Camera` (Runtime), `ITKamianets.Engine.CharacterView.Camera.Editor` (Editor, no
-code yet). Unity 6000.6. Version in `package.json`.
+code yet). Unity 6000.7. Version in `package.json`.
 
 ## Public API by file
 
@@ -55,7 +55,7 @@ code yet). Unity 6000.6. Version in `package.json`.
 
 CI does not run Unity (no license): C# is not compiled and `Tests/` do not run there. CI checks the changeset,
 `package.json`, the `.meta` pairs and the release step. Compile and run the Test Runner (EditMode and PlayMode)
-in Unity 6000.6 before opening a pull request, and say so in it.
+in Unity 6000.7 before opening a pull request, and say so in it.
 
 ## Releasing
 
